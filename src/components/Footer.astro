@@ -1,0 +1,30 @@
+---
+const today = new Date();
+---
+
+<footer>
+	<p>&copy; {today.getFullYear()} Didier Gbenou. All rights reserved.</p>
+	<p>
+		Source:
+		<a href="https://github.com/didiergbenou-ms/observabilitythings" target="_blank" rel="noreferrer">
+			didiergbenou-ms/observabilitythings
+		</a>
+	</p>
+</footer>
+
+<style>
+	footer {
+		padding: 2em 1em 4em 1em;
+		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		color: rgb(var(--gray));
+		text-align: center;
+	}
+
+	footer p {
+		margin: 0.25rem 0;
+	}
+
+	footer a {
+		color: rgb(var(--gray-dark));
+	}
+</style>

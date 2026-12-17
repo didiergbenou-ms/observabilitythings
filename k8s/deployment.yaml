@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observabilitythings
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observabilitythings
+  namespace: observabilitythings
+  labels:
+    app: observabilitythings
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: observabilitythings
+  template:
+    metadata:
+      labels:
+        app: observabilitythings
+    spec:
+      containers:
+        - name: blog
+          image: ghcr.io/didiergbenou-ms/observabilitythings:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: observabilitythings
+  namespace: observabilitythings
+spec:
+  selector:
+    app: observabilitythings
+  type: NodePort
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30080

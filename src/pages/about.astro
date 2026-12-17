@@ -1,0 +1,27 @@
+---
+import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
+import Layout from '../layouts/BlogPost.astro';
+---
+
+<Layout
+	title="About this blog"
+	description="Why I write about observability and reliability."
+	pubDate={new Date('December 17 2026')}
+	heroImage={AboutHeroImage}
+>
+	<p>
+		Hi, I am Didier. This blog is where I share hands-on observability practices from day-to-day
+		engineer work: what to measure, how to alert with less noise, and how to shorten incident
+		recovery time.
+	</p>
+
+	<p>
+		The goal is to keep every post practical. Each article should leave you with something you can
+		apply quickly: a checklist, a query idea, a dashboard pattern, or a runbook structure.
+	</p>
+
+	<p>
+		If you run distributed systems and want cleaner signals and faster debugging, this space is for
+		you.
+	</p>
+</Layout>
