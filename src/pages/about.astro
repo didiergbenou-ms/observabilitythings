@@ -1,5 +1,6 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
+import { Image } from 'astro:assets';
+import DidierPhoto from '../assets/didier-gbenou.jpg';
 import Layout from '../layouts/BlogPost.astro';
 ---
 
@@ -7,8 +8,18 @@ import Layout from '../layouts/BlogPost.astro';
 	title="About this blog"
 	description="Why I write about observability and reliability."
 	pubDate={new Date('December 17 2026')}
-	heroImage={AboutHeroImage}
 >
+	<figure class="profile">
+		<Image
+			src={DidierPhoto}
+			alt="Portrait of Didier Gbenou"
+			width={320}
+			height={320}
+			fit="cover"
+			class="profile-photo"
+		/>
+	</figure>
+
 	<p>
 		Hi, I am Didier. This blog is where I share hands-on observability practices from day-to-day
 		engineer work: what to measure, how to alert with less noise, and how to shorten incident
@@ -25,3 +36,26 @@ import Layout from '../layouts/BlogPost.astro';
 		you.
 	</p>
 </Layout>
+
+<style>
+	.profile {
+		display: flex;
+		justify-content: center;
+		margin: 0 0 2rem;
+	}
+
+	.profile-photo {
+		width: 220px;
+		aspect-ratio: 1 / 1;
+		object-fit: cover;
+		border-radius: 50%;
+		border: 4px solid white;
+		box-shadow: 0 10px 24px rgba(var(--gray), 35%);
+	}
+
+	@media (max-width: 720px) {
+		.profile-photo {
+			width: 180px;
+		}
+	}
+</style>
