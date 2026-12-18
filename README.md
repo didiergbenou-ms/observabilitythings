@@ -62,6 +62,9 @@ Create a Microsoft Entra application/service principal and add a federated crede
 - **Subject**: `repo:<OWNER>/<REPO>:environment:production`
 - **Audience**: `api://AzureADTokenExchange`
 
+> If your org has a custom GitHub OIDC subject template, use the exact subject emitted in the
+> `azure/login` step logs (it can include numeric owner/repo IDs).
+
 Then grant this service principal:
 
 - `AcrPush` on the ACR resource
