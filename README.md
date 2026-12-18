@@ -2,18 +2,13 @@
 
 Personal observability blog built with Astro.
 
-## Detailed deployment guide for Mac mini home setup
-
-Follow the full step-by-step guide here:
-
-- [MAC_MINI_HOME_DEPLOYMENT.md](./MAC_MINI_HOME_DEPLOYMENT.md)
-
 ## What this repo includes
 
 - Astro blog site
-- Markdown-based posts
-- Dockerfile for container image build (works with Podman too)
-- Kubernetes manifest for a home Mac mini cluster
+- Markdown-based posts in `src/content/blog/`
+- Dockerfile for image build
+- Kubernetes manifest in `k8s/deployment.yaml`
+- GitHub Actions for CI and AKS deployments
 
 ## Local development
 
@@ -22,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Site will run on `http://localhost:4321`.
+Site runs on `http://localhost:4321`.
 
 ## Build for production
 
@@ -31,67 +26,57 @@ npm run build
 npm run preview
 ```
 
-## Publish to GitHub (`didiergbenou-ms/observabilitythings`)
+## CI/CD workflows
 
-From this folder:
+- `.github/workflows/ci.yml`
+  - Runs on pull requests and pushes to `master`
+  - Executes `npm ci` and `npm run build`
+- `.github/workflows/deploy-aks.yml`
+  - Runs on push to `master` when app/deployment files change
+  - Builds container image in ACR (`az acr build`)
+  - Deploys to AKS and waits for rollout success
+
+## One-time GitHub setup for AKS deployment
+
+### 1) Create repository variables
+
+Add these in **GitHub > Settings > Secrets and variables > Actions > Variables**:
+
+- `ACR_NAME` (example: `obsblogacr52348`)
+- `AKS_RESOURCE_GROUP` (example: `observabilitythings-aks-rg`)
+- `AKS_CLUSTER_NAME` (example: `observabilitythings-aks`)
+
+### 2) Create production environment secrets (OIDC login inputs)
+
+Add these in **GitHub > Settings > Environments > production > Environment secrets**:
+
+- `AZURE_CLIENT_ID`
+- `AZURE_TENANT_ID`
+- `AZURE_SUBSCRIPTION_ID`
+
+### 3) Configure Azure OIDC (best practice: no long-lived cloud secret)
+
+Create a Microsoft Entra application/service principal and add a federated credential with:
+
+- **Issuer**: `https://token.actions.githubusercontent.com`
+- **Subject**: `repo:<OWNER>/<REPO>:environment:production`
+- **Audience**: `api://AzureADTokenExchange`
+
+Then grant this service principal:
+
+- `AcrPush` on the ACR resource
+- `Azure Kubernetes Service RBAC Cluster Admin` on the AKS resource
+
+### 4) (Recommended) Protect production deployments
+
+Create a `production` environment in GitHub and add required reviewers before deployment.
+
+## Manual fallback deployment
 
 ```bash
-git init
-git add .
-git commit -m "Initial observability blog"
-gh repo create didiergbenou-ms/observabilitythings --public --source=. --remote=origin --push
-```
-
-## Build and push container image to GHCR (Podman)
-
-From your Mac mini:
-
-```bash
-echo "$GH_TOKEN" | podman login ghcr.io -u didiergbenou-ms --password-stdin
-podman build -t ghcr.io/didiergbenou-ms/observabilitythings:latest .
-podman push ghcr.io/didiergbenou-ms/observabilitythings:latest
-```
-
-## Start local Kubernetes with Minikube + Podman
-
-```bash
-podman machine start
-minikube start --driver=podman --container-runtime=cri-o
-```
-
-## Deploy to your Mac mini Kubernetes cluster
-
-```bash
+az acr build --registry <ACR_NAME> --image observabilitythings:<TAG> .
+az aks get-credentials --resource-group <AKS_RESOURCE_GROUP> --name <AKS_CLUSTER_NAME> --overwrite-existing
 kubectl apply -f k8s/deployment.yaml
+kubectl -n observabilitythings set image deployment/observabilitythings blog=<ACR_NAME>.azurecr.io/observabilitythings:<TAG>
 kubectl rollout status deployment/observabilitythings -n observabilitythings
-kubectl get svc observabilitythings -n observabilitythings
 ```
-
-Get a reachable URL with:
-
-```bash
-minikube service observabilitythings -n observabilitythings --url
-```
-
-## Updating the site
-
-1. Edit content in `src/content/blog/`
-2. Push changes to GitHub
-3. Build and push a new container image
-4. Restart deployment:
-
-```bash
-podman build -t ghcr.io/didiergbenou-ms/observabilitythings:latest .
-podman push ghcr.io/didiergbenou-ms/observabilitythings:latest
-kubectl rollout restart deployment/observabilitythings -n observabilitythings
-```
-
-## Optional site URL override
-
-For canonical URLs, set:
-
-```bash
-SITE_URL=https://your-domain.example
-```
-
-before building.
