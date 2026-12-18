@@ -44,22 +44,81 @@ You need:
 
 ### Commands
 
-Install Homebrew (if missing):
+Because you are on **Intel + Monterey**, use this **no-Homebrew path**.
+
+Check architecture (should show `x86_64`):
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+uname -m
 ```
 
-Install required tools:
+Install Apple Command Line Tools:
 
 ```bash
-brew install git podman minikube kubectl gh
+xcode-select --install
 ```
 
-Optional (for local `npm` checks):
+Why: installs required system tooling and usually includes `git`.
+
+Verify:
 
 ```bash
-brew install node@22
+git --version
+```
+
+Install Podman from the official installer:
+
+1. Open `https://github.com/podman-container-tools/podman/releases/latest`
+2. Download the **macOS amd64 `.pkg`** file
+3. Run the installer
+
+Verify:
+
+```bash
+podman --version
+```
+
+Install Minikube (manual binary install):
+
+```bash
+sudo mkdir -p /usr/local/bin
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-darwin-amd64
+sudo install minikube-darwin-amd64 /usr/local/bin/minikube
+rm minikube-darwin-amd64
+minikube version
+```
+
+Install kubectl (manual binary install):
+
+```bash
+sudo mkdir -p /usr/local/bin
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/darwin/amd64/kubectl"
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/
+kubectl version --client
+```
+
+Install GitHub CLI (`gh`) from the official installer:
+
+1. Open `https://github.com/cli/cli/releases/latest`
+2. Download `gh_*_macOS_amd64.pkg`
+3. Run the installer
+
+Verify:
+
+```bash
+gh --version
+```
+
+Optional: install Node.js 22+ for local `npm` checks
+
+1. Open `https://nodejs.org/en/download`
+2. Download macOS Intel installer
+3. Install and verify:
+
+```bash
+node -v
+npm -v
 ```
 
 ---
