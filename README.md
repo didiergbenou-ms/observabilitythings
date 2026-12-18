@@ -2,18 +2,11 @@
 
 Personal observability blog built with Astro.
 
-## Detailed deployment guide for Mac mini home setup
-
-Follow the full step-by-step guide here:
-
-- [MAC_MINI_HOME_DEPLOYMENT.md](./MAC_MINI_HOME_DEPLOYMENT.md)
-
 ## What this repo includes
 
 - Astro blog site
 - Markdown-based posts
-- Dockerfile for container image build (works with Podman too)
-- Kubernetes manifest for a home Mac mini cluster
+- Cloudflare deployment config (`cloudflare.config.ts`)
 
 ## Local development
 
@@ -22,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Site will run on `http://localhost:4321`.
+Site runs at `http://localhost:4321`.
 
 ## Build for production
 
@@ -31,67 +24,41 @@ npm run build
 npm run preview
 ```
 
-## Publish to GitHub (`didiergbenou-ms/observabilitythings`)
+## Deploy to Cloudflare Workers (recommended)
 
-From this folder:
+> Use `cf` commands, not `wrangler deploy`, to avoid legacy auto-config issues.
 
-```bash
-git init
-git add .
-git commit -m "Initial observability blog"
-gh repo create didiergbenou-ms/observabilitythings --public --source=. --remote=origin --push
-```
-
-## Build and push container image to GHCR (Podman)
-
-From your Mac mini:
+1. Authenticate once:
 
 ```bash
-echo "$GH_TOKEN" | podman login ghcr.io -u didiergbenou-ms --password-stdin
-podman build -t ghcr.io/didiergbenou-ms/observabilitythings:latest .
-podman push ghcr.io/didiergbenou-ms/observabilitythings:latest
+npx cf login
 ```
 
-## Start local Kubernetes with Minikube + Podman
+2. Build:
 
 ```bash
-podman machine start
-minikube start --driver=podman --container-runtime=cri-o
+npm run cf:build
 ```
 
-## Deploy to your Mac mini Kubernetes cluster
+3. Deploy:
 
 ```bash
-kubectl apply -f k8s/deployment.yaml
-kubectl rollout status deployment/observabilitythings -n observabilitythings
-kubectl get svc observabilitythings -n observabilitythings
+npm run cf:deploy
 ```
 
-Get a reachable URL with:
+## Cloudflare Workers Builds settings
 
-```bash
-minikube service observabilitythings -n observabilitythings --url
-```
+If deploying from Cloudflare dashboard CI/CD:
 
-## Updating the site
+- **Build command:** `npm run build`
+- **Deploy command:** `npx cf deploy ./dist`
 
-1. Edit content in `src/content/blog/`
-2. Push changes to GitHub
-3. Build and push a new container image
-4. Restart deployment:
+This project is deployed as static assets from `dist/`.
 
-```bash
-podman build -t ghcr.io/didiergbenou-ms/observabilitythings:latest .
-podman push ghcr.io/didiergbenou-ms/observabilitythings:latest
-kubectl rollout restart deployment/observabilitythings -n observabilitythings
-```
+## Required environment variable for canonical URLs
 
-## Optional site URL override
-
-For canonical URLs, set:
+Set this in your Cloudflare environment:
 
 ```bash
 SITE_URL=https://your-domain.example
 ```
-
-before building.
