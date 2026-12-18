@@ -2,11 +2,17 @@
 
 Personal observability blog built with Astro.
 
+## Detailed deployment guide for Mac mini home setup
+
+Follow the full step-by-step guide here:
+
+- [MAC_MINI_HOME_DEPLOYMENT.md](./MAC_MINI_HOME_DEPLOYMENT.md)
+
 ## What this repo includes
 
 - Astro blog site
 - Markdown-based posts
-- Dockerfile for container image build
+- Dockerfile for container image build (works with Podman too)
 - Kubernetes manifest for a home Mac mini cluster
 
 ## Local development
@@ -36,19 +42,21 @@ git commit -m "Initial observability blog"
 gh repo create didiergbenou-ms/observabilitythings --public --source=. --remote=origin --push
 ```
 
-## Build and push container image to GHCR
+## Build and push container image to GHCR (Podman)
 
 From your Mac mini:
 
 ```bash
-echo "$GH_TOKEN" | docker login ghcr.io -u didiergbenou-ms --password-stdin
-docker buildx build --platform linux/arm64 -t ghcr.io/didiergbenou-ms/observabilitythings:latest --push .
+echo "$GH_TOKEN" | podman login ghcr.io -u didiergbenou-ms --password-stdin
+podman build -t ghcr.io/didiergbenou-ms/observabilitythings:latest .
+podman push ghcr.io/didiergbenou-ms/observabilitythings:latest
 ```
 
-If you also want amd64 compatibility:
+## Start local Kubernetes with Minikube + Podman
 
 ```bash
-docker buildx build --platform linux/arm64,linux/amd64 -t ghcr.io/didiergbenou-ms/observabilitythings:latest --push .
+podman machine start
+minikube start --driver=podman --container-runtime=cri-o
 ```
 
 ## Deploy to your Mac mini Kubernetes cluster
@@ -59,11 +67,11 @@ kubectl rollout status deployment/observabilitythings -n observabilitythings
 kubectl get svc observabilitythings -n observabilitythings
 ```
 
-The service is exposed with NodePort `30080`.
+Get a reachable URL with:
 
-Open:
-
-`http://<your-mac-mini-lan-ip>:30080`
+```bash
+minikube service observabilitythings -n observabilitythings --url
+```
 
 ## Updating the site
 
@@ -73,6 +81,8 @@ Open:
 4. Restart deployment:
 
 ```bash
+podman build -t ghcr.io/didiergbenou-ms/observabilitythings:latest .
+podman push ghcr.io/didiergbenou-ms/observabilitythings:latest
 kubectl rollout restart deployment/observabilitythings -n observabilitythings
 ```
 
