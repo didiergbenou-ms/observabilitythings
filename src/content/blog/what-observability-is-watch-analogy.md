@@ -1,5 +1,5 @@
 ---
-title: 'What observability is: the watch analogy'
+title: 'What is observability?'
 description: 'Understanding observability by looking at a simple watch.'
 pubDate: 'Dec 20 2026'
 heroImage: '../../assets/blog-placeholder-1.jpg'
