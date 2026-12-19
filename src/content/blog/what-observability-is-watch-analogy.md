@@ -2,7 +2,7 @@
 title: 'What is observability?'
 description: 'Understanding observability by looking at a simple watch.'
 pubDate: 'Dec 20 2026'
-heroImage: '../../assets/blog-placeholder-1.jpg'
+heroImage: '../../assets/what-is-observability-watch-analogy.png'
 ---
 
 Observability is the ability to understand the internal state of a system by analyzing its outputs.
