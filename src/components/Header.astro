@@ -5,8 +5,10 @@ import HeaderLink from './HeaderLink.astro';
 
 <header>
 	<nav>
-		<h2>
-			<a href="/">{SITE_TITLE}</a>
+		<h2 class="brand">
+			<a class="brand-link" href="/" aria-label={`${SITE_TITLE} home`}>
+				<img src="/logo.svg" alt={SITE_TITLE} width="285" height="40" />
+			</a>
 		</h2>
 		<div class="internal-links">
 			<HeaderLink href="/">Home</HeaderLink>
@@ -37,9 +39,20 @@ import HeaderLink from './HeaderLink.astro';
 		font-size: 1em;
 	}
 
-	h2 a,
-	h2 a.active {
+	.brand-link,
+	.brand-link.active {
+		display: inline-flex;
+		align-items: center;
 		text-decoration: none;
+		padding: 0;
+		border-bottom: 0;
+	}
+
+	.brand-link img {
+		display: block;
+		width: 285px;
+		max-width: 100%;
+		height: auto;
 	}
 
 	nav {
@@ -54,7 +67,8 @@ import HeaderLink from './HeaderLink.astro';
 		gap: 0.25rem;
 	}
 
-	nav a {
+	.internal-links a,
+	.github-link {
 		padding: 1em 0.5em;
 		color: var(--black);
 		border-bottom: 4px solid transparent;
@@ -74,6 +88,10 @@ import HeaderLink from './HeaderLink.astro';
 		nav {
 			flex-wrap: wrap;
 			justify-content: center;
+		}
+
+		.brand-link img {
+			width: 230px;
 		}
 	}
 </style>

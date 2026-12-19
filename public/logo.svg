@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 96" role="img" aria-labelledby="title desc">
+  <title id="title">Observability Things logo</title>
+  <desc id="desc">Minimal wordmark with signal waves in blue.</desc>
+  <g fill="none" stroke="#2337ff" stroke-linecap="round" stroke-width="8">
+    <path d="M22 48h14" />
+    <path d="M42 48c4-8 9-12 15-12s11 4 15 12 9 12 15 12 11-4 15-12" />
+    <path d="M98 48h14" />
+  </g>
+  <text
+    x="132"
+    y="59"
+    fill="#0f1219"
+    font-family="Atkinson Hyperlegible, Inter, Segoe UI, sans-serif"
+    font-size="38"
+    font-weight="700"
+    letter-spacing="0.2"
+  >
+    Observability Things
+  </text>
+</svg>
